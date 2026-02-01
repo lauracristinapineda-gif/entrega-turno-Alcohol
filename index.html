@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Entrega de Turno - Supervisión</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #22c55e;
+      --accent-2: #60a5fa;
+      --danger: #ef4444;
+      --border: #374151;
+      --focus: #93c5fd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg), #0b1220);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      line-height: 1.35;
+    }
+    header {
+      padding: 18px 16px 8px;
+      position: sticky; top: 0; backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; }
+    header p { margin: 0; font-size: .9rem; color: var(--muted); }
+    main { padding: 16px; max-width: 780px; margin: 0 auto; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .grid { display: grid; gap: 12px; }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    fieldset { border: 1px dashed var(--border); border-radius: 12px; padding: 12px; }
+    legend { padding: 0 8px; color: var(--accent-2); font-weight: 700; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .hint { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(147, 197, 253, .2);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #0b1220;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: linear-gradient(180deg, #22c55e, #16a34a); color: #07120a; }
+    .secondary { background: linear-gradient(180deg, #60a5fa, #3b82f6); color: #06101e; }
+    .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .danger { background: linear-gradient(180deg, #ef4444, #dc2626); color: #1a0707; }
+    .preview {
+      width: 100%; min-height: 180px; white-space: pre-wrap;
+      background: #0a0f1a; color: #d1fae5; border: 1px solid #0b3b2e;
+      border-radius: 12px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .footer-note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 8px; }
+    .req::after { content:" *"; color:#fca5a5; font-weight:800; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Entrega de Turno – Supervisión</h1>
+    <p>Formulario rápido con validación y envío a WhatsApp</p>
+  </header>
+  <main>
+    <form id="handover-form" class="grid">
+      <!-- DATOS GENERALES -->
+      <fieldset class="card">
+        <legend>Datos generales</legend>
+        <div class="grid grid-3">
+          <div>
+            <label for="fecha" class="req">Fecha</label>
+            <input type="date" id="fecha" required />
+          </div>
+          <div>
+            <label for="turno" class="req">Turno</label>
+            <select id="turno" required>
+              <option value="">— Selecciona —</option>
+              <option>Mañana</option>
+              <option>Tarde</option>
+              <option>Noche</option>
+            </select>
+          </div>
+          <div>
+            <label for="ausentismos">Ausentismos</label>
+            <textarea id="ausentismos" placeholder="Nombres, cargos y horas. Si no aplica, escribir 'N/A'."></textarea>
+          </div>
+        </div>
+      </fieldset>
+      <!-- FABRICACIÓN -->
+      <fieldset class="card">
+        <legend>FABRICACIÓN</legend>
+        <div class="grid grid-3">
+          <div>
+            <label for="fab_lote" class="req">Lote</label>
+            <input type="text" id="fab_lote" placeholder="p.ej. A2601" required />
+          </div>
+          <div>
+            <label for="fab_estado" class="req">Estado</label>
+            <select id="fab_estado" required>
+              <option value="">— Selecciona —</option>
+              <option>En proceso</option>
+              <option>Detenido</option>
+              <option>Finalizado</option>
+            </select>
+          </div>
+          <div>
+            <label for="fab_pendientes">Pendientes</label>
+            <textarea id="fab_pendientes" placeholder="Acciones abiertas, riesgo, responsables…"></textarea>
+          </div>
+        </div>
+      </fieldset>
+      <!-- ENVASE -->
+      <fieldset class="card">
+        <legend>ENVASE</legend>
+        <div class="grid grid-2">
+          <div>
+            <label for="env_producto" class="req">Producto</label>
+            <input type="text" id="env_producto" placeholder="p.ej. Alcohol Antiséptico 70%" required />
+          </div>
+          <div>
+            <label for="env_lote" class="req">Lote</label>
+            <input type="text" id="env_lote" placeholder="p.ej. E2601" required />
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div>
+            <label for="env_inicio" class="req">Inicio del lote (Fecha y hora)</label>
+            <input type="datetime-local" id="env_inicio" required />
+          </div>
+          <div>
+            <label for="env_fin" class="req">Fin del lote (Fecha y hora)</label>
+            <input type="datetime-local" id="env_fin" required />
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div>
+            <label for="env_estibas" class="req">Estibas</label>
+            <input type="number" id="env_estibas" min="0" step="1" inputmode="numeric" required />
+          </div>
+          <div>
+            <label for="env_unidades" class="req">Unidades</label>
+            <input type="number" id="env_unidades" min="0" step="1" inputmode="numeric" required />
+          </div>
+          <div>
+            <label for="env_atraso" class="req">Horas de atraso</label>
+            <input type="number" id="env_atraso" min="0" step="0.1" inputmode="decimal" required />
+            <div class="hint">Horas (decimales). p.ej., 0.5 = 30 min</div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div>
+            <label for="env_vel_prog" class="req">Velocidad programada (und/h)</label>
+            <input type="number" id="env_vel_prog" min="0" step="1" inputmode="numeric" required />
+          </div>
+          <div>
+            <label for="env_vel_real" class="req">Velocidad real (und/h)</label>
+            <input type="number" id="env_vel_real" min="0" step="1" inputmode="numeric" required />
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div>
+            <label for="paro_equipo">Paros por EQUIPO (min)</label>
+            <input type="number" id="paro_equipo" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+          <div>
+            <label for="paro_proceso">Paros por PROCESO (min)</label>
+            <input type="number" id="paro_proceso" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+          <div>
+            <label for="paro_alistamiento">Paros por ALISTAMIENTO (min)</label>
+            <input type="number" id="paro_alistamiento" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+          <div>
+            <label for="paro_ausentismo">Paros por AUSENTISMO (min)</label>
+            <input type="number" id="paro_ausentismo" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+          <div>
+            <label for="paro_nov_esteril">Paros por NOVEDAD ESTÉRIL (min)</label>
+            <input type="number" id="paro_nov_esteril" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+          <div>
+            <label for="paro_materiales">Paros por MATERIALES (min)</label>
+            <input type="number" id="paro_materiales" min="0" step="1" inputmode="numeric" value="0" />
+          </div>
+        </div>
+      </fieldset>
+      <!-- ACCIONES -->
+      <div class="card">
+        <div class="btns">
+          <button type="button" class="secondary" id="btn-preview">Previsualizar</button>
+          <button type="button" class="primary" id="btn-whatsapp">Enviar por WhatsApp</button>
+          <button type="button" class="ghost" id="btn-copy">Copiar texto</button>
+          <button type="button" class="danger" id="btn-clear">Limpiar</button>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Vista previa del mensaje</label>
+          <textarea id="preview" class="preview" readonly placeholder="Aquí verás el mensaje antes de enviarlo a WhatsApp…"></textarea>
+        </div>
+        <div class="footer-note">Los datos se guardan automáticamente en este navegador (borrador local).</div>
+      </div>
+    </form>
+  </main>
+  <script>
+  // ===== Utilidades =====
+  const $ = sel => document.querySelector(sel);
+  const form = $('#handover-form');
+  const PREVIEW = $('#preview');
+  const STORAGE_KEY = 'entrega_turno_borrador_v1';
+  const ids = [
+    'fecha','turno','ausentismos',
+    'fab_lote','fab_estado','fab_pendientes',
+    'env_producto','env_lote','env_inicio','env_fin',
+    'env_estibas','env_unidades','env_vel_prog','env_vel_real','env_atraso',
+    'paro_equipo','paro_proceso','paro_alistamiento','paro_ausentismo','paro_nov_esteril','paro_materiales'
+  ];
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return (el?.value ?? '').trim();
+  }
+  function toReadableDate(dtStr) {
+    // dtStr puede ser "YYYY-MM-DD" o "YYYY-MM-DDTHH:mm"
+    if (!dtStr) return '';
+    if (dtStr.length === 10) {
+      const [y, m, d] = dtStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+    // datetime-local
+    const dt = new Date(dtStr);
+    if (isNaN(dt)) return dtStr.replace('T', ' ');
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(dt.getDate())}/${pad(dt.getMonth()+1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  }
+  function checkDates() {
+    const inicio = new Date(getVal('env_inicio'));
+    const fin = new Date(getVal('env_fin'));
+    if (getVal('env_inicio') && getVal('env_fin') && fin < inicio) {
+      alert('Validación: la fecha/hora de FIN no puede ser anterior al INICIO.');
+      return false;
+    }
+    return true;
+  }
+  function buildMessage() {
+    if (!form.checkValidity()) {
+      // Fuerza visual de nativos y mensaje
+      form.reportValidity();
+      return '';
+    }
+    if (!checkDates()) return '';
+
+    const fecha     = toReadableDate(getVal('fecha'));
+    const turno     = getVal('turno');
+    const ausent    = getVal('ausentismos') || 'N/A';
+
+    const fabLote   = getVal('fab_lote');
+    const fabEstado = getVal('fab_estado');
+    const fabPend   = getVal('fab_pendientes') || 'N/A';
+
+    const envProd   = getVal('env_producto');
+    const envLote   = getVal('env_lote');
+    const envInicio = toReadableDate(getVal('env_inicio'));
+    const envFin    = toReadableDate(getVal('env_fin'));
+
+    const estibas   = getVal('env_estibas');
+    const unidades  = getVal('env_unidades');
+    const velProg   = getVal('env_vel_prog');
+    const velReal   = getVal('env_vel_real');
+    const atraso    = getVal('env_atraso');
+
+    const pEq = getVal('paro_equipo') || '0';
+    const pPr = getVal('paro_proceso') || '0';
+    const pAl = getVal('paro_alistamiento') || '0';
+    const pAu = getVal('paro_ausentismo') || '0';
+    const pNe = getVal('paro_nov_esteril') || '0';
+    const pMa = getVal('paro_materiales') || '0';
+
+    const msg =
+`Adjunto entrega de turno
+Fecha: ${fecha}
+Turno: ${turno}
+Ausentismos: ${ausent}
+
+*FABRICACIÓN*
+Lote: ${fabLote}
+Estado: ${fabEstado}
+Pendientes: ${fabPend}
+
+*ENVASE*
+Producto: ${envProd}
+Lote: ${envLote}
+Inicio del lote: ${envInicio}
+Fin del lote: ${envFin}
+Estibas: ${estibas}
+Unidades: ${unidades}
+Velocidad programada: ${velProg} und/h
+Velocidad real: ${velReal} und/h
+Horas de atraso: ${atraso}
+
+Paros por EQUIPO: ${pEq} min
+Paros por PROCESO: ${pPr} min
+Paros por ALISTAMIENTO: ${pAl} min
+Paros por AUSENTISMO: ${pAu} min
+Paros por NOVEDAD ESTÉRIL: ${pNe} min
+Paros por MATERIALES: ${pMa} min`;
+    PREVIEW.value = msg;
+    return msg;
+  }
+
+  function esMovil() {
+    const ua = navigator.userAgent || navigator.vendor || window.opera;
+    return /android|iphone|ipad|ipod/i.test(ua);
+  }
+
+  async function sendWhatsApp() {
+    const text = buildMessage();
+    if (!text) return;
+
+    const encoded = encodeURIComponent(text);
+    const urlMovil = `whatsapp://send?text=${encoded}`;
+    const urlWeb   = `https://wa.me/?text=${encoded}`;
+
+    try {
+      if (esMovil()) {
+        // iOS/Android: intenta app nativa en la misma pestaña (mejor para Safari iOS)
+        const win = window.open(urlMovil, '_self');
+        if (!win) throw new Error('No se pudo abrir WhatsApp (bloqueado).');
+      } else {
+        // Escritorio: abre WhatsApp Web en nueva pestaña
+        const win = window.open(urlWeb, '_blank', 'noopener');
+        if (!win) throw new Error('Popup bloqueado al abrir WhatsApp Web.');
+      }
+    } catch (e) {
+      console.warn('Fallo al abrir WhatsApp:', e);
+      // Fallback: copiar al portapapeles para pegar en el chat
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('No se pudo abrir WhatsApp automáticamente. El mensaje fue COPIADO. Pégalo en tu chat.');
+      } catch {
+        // Fallback alterno para Safari cuando Clipboard API no está disponible
+        PREVIEW.select();
+        document.execCommand('copy');
+        alert('No se pudo abrir WhatsApp. Texto COPIADO (método alterno).');
+      }
+    }
+  }
+
+  function copyText() {
+    const text = buildMessage();
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(
+      () => alert('Mensaje copiado al portapapeles.'),
+      () => {
+        PREVIEW.select();
+        document.execCommand('copy');
+        alert('Mensaje copiado (método alterno).');
+      }
+    );
+  }
+
+  function saveDraft() {
+    const data = {};
+    ids.forEach(id => data[id] = getVal(id));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+  function loadDraft() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && data[id] !== undefined) el.value = data[id];
+      });
+    } catch {}
+  }
+  function clearAll() {
+    if (!confirm('¿Limpiar todo el formulario y el borrador local?')) return;
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    PREVIEW.value = '';
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+  // Eventos
+  document.addEventListener('DOMContentLoaded', () => {
+    // Fecha por defecto = hoy
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth()+1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const fechaEl = document.getElementById('fecha');
+    if (fechaEl && !fechaEl.value) {
+      fechaEl.value = `${yyyy}-${mm}-${dd}`;
+    }
+    loadDraft();
+  });
+  ids.forEach(id => {
+    const el = () => document.getElementById(id);
+    // Escuchar cambios para autoguardado
+    setTimeout(() => {
+      const node = el();
+      if (!node) return;
+      node.addEventListener('input', saveDraft);
+      node.addEventListener('change', saveDraft);
+    }, 0);
+  });
+  document.getElementById('btn-preview').addEventListener('click', buildMessage);
+  document.getElementById('btn-whatsapp').addEventListener('click', sendWhatsApp);
+  document.getElementById('btn-copy').addEventListener('click', copyText);
+  document.getElementById('btn-clear').addEventListener('click', clearAll);
+  </script>
+</body>
+</html>
